@@ -1396,9 +1396,7 @@ void main() {
     // The classic feature shell paints its opaque top bar over the body, so the
     // first row must start just below it (single header clearance, not the
     // archive masthead height twice). 顶栏是 Miuix（HyperOS）静态顶栏。
-    final appBarBottom = tester
-        .getBottomLeft(find.byType(AppMiuixTopBar))
-        .dy;
+    final appBarBottom = tester.getBottomLeft(find.byType(AppMiuixTopBar)).dy;
     final heading = tester.getTopLeft(find.text('应用线路')).dy;
     expect(heading, greaterThan(appBarBottom));
     expect(heading - appBarBottom, lessThan(60));

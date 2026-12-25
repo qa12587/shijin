@@ -24,9 +24,8 @@ class MiuixAppScope extends StatefulWidget {
       MiuixTheme.of(context).colors;
 
   /// 全局提示条宿主状态；未接线时返回 `null`。
-  static MiuixSnackbarHostState? snackbarOf(BuildContext context) => context
-      .findAncestorStateOfType<_MiuixAppScopeState>()
-      ?._snackbar;
+  static MiuixSnackbarHostState? snackbarOf(BuildContext context) =>
+      context.findAncestorStateOfType<_MiuixAppScopeState>()?._snackbar;
 
   /// 弹一条 Miuix 提示条，返回结果 Future；未接线时返回 `null`。
   ///

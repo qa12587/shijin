@@ -159,9 +159,7 @@ class MiuixShellDock extends StatelessWidget {
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: maxLabelTextScale,
           child: MiuixNavigationBar(
-            color: alpha < 1
-                ? background.withValues(alpha: alpha)
-                : background,
+            color: alpha < 1 ? background.withValues(alpha: alpha) : background,
             // 底栏自身不叠加系统内边距，由上面的 SafeArea + bottomInset 统一管。
             defaultWindowInsetsPadding: false,
             // 半透明时不画分隔线，避免一条实线横在透出的内容上。

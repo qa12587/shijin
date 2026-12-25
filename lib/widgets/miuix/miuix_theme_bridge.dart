@@ -153,8 +153,9 @@ MiuixTextStyles miuixTextStylesWithFont(
   String? fontFamily,
 ) {
   if (fontFamily == null || fontFamily.isEmpty) return base;
-  TextStyle withFont(TextStyle style) =>
-      style.fontFamily == fontFamily ? style : style.copyWith(fontFamily: fontFamily);
+  TextStyle withFont(TextStyle style) => style.fontFamily == fontFamily
+      ? style
+      : style.copyWith(fontFamily: fontFamily);
   return base.copy(
     main: withFont(base.main),
     paragraph: withFont(base.paragraph),

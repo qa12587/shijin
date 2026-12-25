@@ -144,7 +144,6 @@ class ShellDock extends StatelessWidget {
   }
 }
 
-
 /// OLED 纯黑只在深色外观下生效；无硬件 GPU（软件 GLES）也改用静态底板，
 /// 避免把液态玻璃着色器与实时模糊交给 CPU 光栅化。
 bool shellDockStaticMaterial({required bool overVideo}) =>

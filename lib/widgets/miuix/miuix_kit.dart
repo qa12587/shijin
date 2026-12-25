@@ -67,10 +67,7 @@ ShapeBorder miuixPanelShape(
   return MiuixSquircleBorder(
     cornerRadius: resolved,
     enabled: resolved > 0,
-    side: BorderSide(
-      color: borderColor ?? palette.line,
-      width: borderWidth,
-    ),
+    side: BorderSide(color: borderColor ?? palette.line, width: borderWidth),
   );
 }
 
@@ -143,7 +140,8 @@ class AppMiuixTopBar extends StatelessWidget implements PreferredSizeWidget {
     // Miuix 的标题行是 50dp；上下各补 3dp 让它落在 56dp 的标准栏位正中，
     // 外层 Material 负责把补出来的 3dp 也刷成栏位底色（否则内容从透明缝隙里透出来）。
     const slack =
-        (kToolbarHeight - MiuixTopAppBarDefaults.smallTopAppBarCenterHeight) / 2;
+        (kToolbarHeight - MiuixTopAppBarDefaults.smallTopAppBarCenterHeight) /
+        2;
     return Material(
       color: bgColor,
       child: SafeArea(
@@ -544,7 +542,8 @@ class _AppMiuixDialogHostState<T> extends State<_AppMiuixDialogHost<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final scrollableSummary = widget.scrollableSummary && widget.summary != null;
+    final scrollableSummary =
+        widget.scrollableSummary && widget.summary != null;
     return _AppOverlayRouteHost(
       child: MiuixOverlayDialog(
         show: _show,
@@ -586,9 +585,8 @@ class _AppOverlayRouteHost extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => MiuixPopupScope(
-    child: MiuixPopupHost(child: child),
-  );
+  Widget build(BuildContext context) =>
+      MiuixPopupScope(child: MiuixPopupHost(child: child));
 }
 
 /// 对话框正文：可选的滚动摘要 + 调用方给的动作区。

@@ -373,7 +373,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('SettingsGroupCard 走 Miuix squircle + surface/line 描边', (tester) async {
+  testWidgets('SettingsGroupCard 走 Miuix squircle + surface/line 描边', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _app(
         SizedBox(

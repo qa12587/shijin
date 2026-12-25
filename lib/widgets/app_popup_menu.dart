@@ -139,7 +139,9 @@ Future<T?> showAppMenu<T>({
                 popup.shape ??
                 // 没有主题自定义形状时走 Miuix 的超椭圆圆角（与卡片同一套口径，
                 // 只是菜单不下发描边）。
-                const MiuixSquircleBorder(cornerRadius: MiuixCardDefaults.cornerRadius),
+                const MiuixSquircleBorder(
+                  cornerRadius: MiuixCardDefaults.cornerRadius,
+                ),
             clipBehavior: Clip.antiAlias,
             elevation: monochrome ? 0 : 6,
             shadowColor: Colors.black.withValues(

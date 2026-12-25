@@ -56,7 +56,12 @@ void main() {
       (tester) async {
         var selected = -1;
         await tester.pumpWidget(
-          app(selectedIndex: 2, onSelected: (index) => selected = index, showDrama: false, style: style),
+          app(
+            selectedIndex: 2,
+            onSelected: (index) => selected = index,
+            showDrama: false,
+            style: style,
+          ),
         );
         await tester.pumpAndSettle();
         expect(find.text('短剧'), findsNothing);
@@ -122,12 +127,7 @@ void main() {
     const layout = ShellLayout(
       bottomInset: 40,
       opacity: .55,
-      order: [
-        ShellTab.profile,
-        ShellTab.shelf,
-        ShellTab.home,
-        ShellTab.drama,
-      ],
+      order: [ShellTab.profile, ShellTab.shelf, ShellTab.home, ShellTab.drama],
       hidden: {ShellTab.drama},
     );
     await tester.pumpWidget(
@@ -174,9 +174,7 @@ void main() {
     // 顶爆，所以底栏里必须钳制字号缩放。这条用例锁住那个行为。
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpWidget(
-      app(selectedIndex: 0),
-    );
+    await tester.pumpWidget(app(selectedIndex: 0));
     await tester.pumpAndSettle();
 
     expect(find.byType(MiuixNavigationBar), findsOneWidget);
@@ -189,7 +187,8 @@ void main() {
     expect(
       tester.getSize(find.byType(MiuixNavigationBar)).height,
       lessThan(80),
-      reason: 'bar.height=${tester.getSize(find.byType(MiuixNavigationBar)).height}',
+      reason:
+          'bar.height=${tester.getSize(find.byType(MiuixNavigationBar)).height}',
     );
     expect(bar.children, hasLength(4));
   });

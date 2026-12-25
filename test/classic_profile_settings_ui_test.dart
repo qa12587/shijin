@@ -137,7 +137,9 @@ void main() {
       );
       expect(find.byType(AppGlassSwitch), findsNothing);
       final before = BookOpenPreferences.instance.shelfDirectReader.value;
-      await tester.tap(find.descendant(of: row, matching: find.byType(MiuixSwitch)));
+      await tester.tap(
+        find.descendant(of: row, matching: find.byType(MiuixSwitch)),
+      );
       await tester.pumpAndSettle();
       expect(BookOpenPreferences.instance.shelfDirectReader.value, !before);
       await tester.scrollUntilVisible(
