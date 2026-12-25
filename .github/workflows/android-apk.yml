@@ -393,6 +393,9 @@ jobs:
         # Keep pub enabled to regenerate the release plugin registrant after tests.
         env:
           FQAPP_BUILD_CHANNEL: ${{ github.ref_type == 'tag' && 'release' || (github.event_name == 'push' && github.ref == 'refs/heads/master' && 'preview') || 'ci' }}
+          # 临时：产出与官方版共存的包（applicationId 加 .mod、名称「什锦铺·改」），
+          # 这样本地密钥签名后能与官方已安装版本并存，不必先卸载丢数据。
+          FQAPP_COEXIST: 'true'
           # Keep the key scoped to compilation. For PRs, check both the
           # original actor and the person starting a re-run.
           FQAPP_VPS_HMAC_SECRET: >-
