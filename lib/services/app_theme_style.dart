@@ -49,10 +49,11 @@ class AppThemeStyleStore extends ValueNotifier<AppThemeStyle> {
        _preferences = preferences ?? SharedPreferences.getInstance,
        super(missingStyle);
 
-  /// The app-wide store uses the classic UI for a fresh install. Isolated
-  /// stores keep the archive default unless their caller opts into a fallback.
+  /// The app-wide store uses the Miuix（HyperOS）外观 for a fresh install.
+  /// Isolated stores keep the archive default unless their caller opts into a
+  /// fallback. 主题切换入口已移除，所以这里就是全应用唯一的外观。
   static final instance = AppThemeStyleStore(
-    missingStyle: AppThemeStyle.classic,
+    missingStyle: AppThemeStyle.archive,
   );
   static const _iconKey = 'appearance_launcher_icon';
   String? _iconOverride;
