@@ -1,3 +1,4 @@
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 
@@ -37,6 +38,7 @@ class HomeMasthead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = HomePalette.of(context);
+    final miuix = MiuixTheme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
       child: LayoutBuilder(
@@ -59,17 +61,14 @@ class HomeMasthead extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    // Miuix（HyperOS）大标题排版：title3 字重 w600、负字距。
+                    MiuixText(
                       brand,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 20,
-                        height: 1.18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.4,
-                        color: palette.ink,
-                      ),
+                      style: miuix.textStyles.title3,
+                      fontWeight: FontWeight.w700,
+                      color: palette.ink,
                     ),
                     if (AppStyleTokens.of(context).showDecorativeCodes) ...[
                       const SizedBox(height: 3),
@@ -124,10 +123,14 @@ class _HeaderAction extends StatelessWidget {
     return Tooltip(
       message: label,
       excludeFromSemantics: true,
-      child: HomePressable(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(HomeMasthead.actionSize / 2),
+      child: MiuixPressable(
+        onPressed: onTap,
+        feedbackType: MiuixPressFeedbackType.sink,
         semanticLabel: label,
+        shape: MiuixSquircleBorder(cornerRadius: HomeMasthead.actionSize / 2),
+        overlayColor: MiuixTheme.of(
+          context,
+        ).colors.onSurface.withValues(alpha: .10),
         child: SizedBox.square(
           dimension: HomeMasthead.actionSize,
           child: Icon(icon, size: 19, color: palette.ink),

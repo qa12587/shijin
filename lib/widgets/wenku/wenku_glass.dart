@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart' as easy;
 
 import '../../services/app_style_tokens.dart';
+import '../home/home_design.dart';
 import '../theme_backdrop.dart';
 
 import 'src/app_haptics.dart';
@@ -119,6 +121,8 @@ class Atmosphere extends StatelessWidget {
 
 /// Route titles are centered on the navigation plane, not on the space left
 /// over after the back button. Both sides reserve the wider control group.
+///
+/// 尺寸与内边距按 Miuix（HyperOS）静态顶栏走：50dp 标题行、左右各 26dp。
 class ArchiveHeaderBar extends StatelessWidget {
   const ArchiveHeaderBar({
     super.key,
@@ -133,7 +137,7 @@ class ArchiveHeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 48,
+    height: MiuixTopAppBarDefaults.smallTopAppBarCenterHeight,
     child: CustomMultiChildLayout(
       delegate: _ArchiveHeaderLayout(),
       children: [
@@ -149,6 +153,9 @@ class ArchiveHeaderBar extends StatelessWidget {
 }
 
 class _ArchiveHeaderLayout extends MultiChildLayoutDelegate {
+  /// Miuix 静态顶栏的标题水平内边距（26）。
+  static const double _titlePadding = MiuixTopAppBarDefaults.titlePadding;
+
   @override
   void performLayout(Size size) {
     final sideConstraints = BoxConstraints(
@@ -162,7 +169,7 @@ class _ArchiveHeaderLayout extends MultiChildLayoutDelegate {
       'actions',
       Offset(size.width - actions.width, (size.height - actions.height) / 2),
     );
-    final gutter = math.max(leading.width, actions.width) + 8;
+    final gutter = math.max(leading.width, actions.width) + _titlePadding;
     final title = layoutChild(
       'title',
       BoxConstraints(
@@ -524,6 +531,11 @@ class _LiquidGlassState extends State<LiquidGlass> {
 }
 
 /// A compact icon action with the shared hit area, semantics and app haptic.
+/// 档案页顶栏的图标动作：Miuix（HyperOS）圆形按钮。
+///
+/// 保留原有 API（[liveGlass] / [transparent] 决定要不要底色），但渲染换成
+/// Miuix 的按压反馈 + squircle 圆角 + Miuix 配色 —— 全应用 50 多处调用点因此
+/// 一次性统一到 HyperOS 观感。
 class GlassIconButton extends StatelessWidget {
   const GlassIconButton({
     super.key,
@@ -546,23 +558,27 @@ class GlassIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const size = Size.square(46);
+    const size = 46.0;
+    final palette = HomePalette.of(context);
+    final colors = MiuixTheme.of(context).colors;
+    final enabled = onPressed != null;
+    final iconColor =
+        color ?? (enabled ? palette.ink : colors.disabledOnSurface);
+    // liveGlass 且有交互 → 给一层 HyperOS 的圆形浅底；阅读器覆盖层传
+    // transparent 时保持纯图标，避免在画面上多一个圆。
+    final background = (!liveGlass || transparent)
+        ? null
+        : (palette.eink ? Colors.white : colors.surfaceContainerHigh);
     final content = SizedBox(
-      width: size.width,
-      height: size.height,
-      child: ArchiveIcon(
-        icon,
-        size: 21,
-        color:
-            color ??
-            (onPressed == null ? Theme.of(context).disabledColor : null),
-      ),
+      width: size,
+      height: size,
+      child: ArchiveIcon(icon, size: 21, color: iconColor),
     );
     final semanticLabel = appText(context, label);
     return Semantics(
       label: semanticLabel,
       button: true,
-      enabled: onPressed != null,
+      enabled: enabled,
       onTap: onPressed,
       excludeSemantics: true,
       child: Tooltip(
@@ -570,119 +586,25 @@ class GlassIconButton extends StatelessWidget {
         triggerMode: TooltipTriggerMode.manual,
         // Keep RawTooltip discoverable without exposing a second label.
         excludeFromSemantics: false,
-        child: liveGlass
-            ? LiquidGlass(
-                radius: 24,
-                elevated: false,
-                semanticLabel: semanticLabel,
-                onTap: onPressed,
-                haptic: haptic,
-                child: content,
-              )
-            : _PaintedIconAction(
-                size: size,
-                transparent: transparent,
-                label: semanticLabel,
-                onPressed: onPressed,
-                haptic: haptic,
-                child: content,
-              ),
-      ),
-    );
-  }
-}
-
-class _PaintedIconAction extends StatefulWidget {
-  const _PaintedIconAction({
-    required this.label,
-    required this.onPressed,
-    required this.haptic,
-    required this.child,
-    required this.size,
-    this.transparent = false,
-  });
-
-  final String label;
-  final VoidCallback? onPressed;
-  final HapticCue? haptic;
-  final Widget child;
-  final bool transparent;
-  final Size size;
-
-  @override
-  State<_PaintedIconAction> createState() => _PaintedIconActionState();
-}
-
-class _PaintedIconActionState extends State<_PaintedIconAction> {
-  int _iconActivation = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final appearance = GlassAppearance.of(context);
-    final fill = widget.transparent
-        ? Colors.transparent
-        : MediaQuery.highContrastOf(context) || WenkuTheme.isEinkOf(context)
-        ? Theme.of(context).colorScheme.surface
-        : GlassAppearance.tintOf(
-            context,
-            opacity: appearance.opacity,
-          ).withValues(alpha: appearance.opacity);
-    return Semantics(
-      label: widget.label,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(color: fill, shape: const CircleBorder()),
-        child: Material(
-          type: MaterialType.transparency,
-          child: IconButton(
-            onPressed: widget.onPressed == null
-                ? null
-                : () {
-                    AppHaptics.play(context, widget.haptic);
-                    setState(() => _iconActivation++);
-                    widget.onPressed!();
-                  },
-            icon: widget.child,
-            iconSize: 21,
-            enableFeedback: false,
-            padding: EdgeInsets.zero,
-            constraints: BoxConstraints.tight(widget.size),
-            visualDensity: VisualDensity.standard,
-            splashColor: Colors.transparent,
-            style:
-                IconButton.styleFrom(
-                  fixedSize: widget.size,
-                  shape: const CircleBorder(),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  animationDuration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : WenkuMotion.contact,
-                  splashFactory: NoSplash.splashFactory,
-                ).copyWith(
-                  foregroundBuilder: (context, states, child) =>
-                      ArchiveIconContact(
-                        pressed: states.contains(WidgetState.pressed),
-                        activation: _iconActivation,
-                        child: child!,
-                      ),
-                  overlayColor: const WidgetStatePropertyAll(
-                    Colors.transparent,
-                  ),
-                  backgroundColor: WidgetStateProperty.resolveWith((states) {
-                    if (states.contains(WidgetState.disabled)) {
-                      return Colors.transparent;
-                    }
-                    final alpha =
-                        states.contains(WidgetState.pressed) ||
-                            states.contains(WidgetState.focused)
-                        ? .08
-                        : states.contains(WidgetState.hovered)
-                        ? .04
-                        : 0.0;
-                    return Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: alpha);
-                  }),
-                ),
+        child: MiuixPressable(
+          onPressed: onPressed,
+          enabled: enabled,
+          button: true,
+          feedbackType: MiuixPressFeedbackType.sink,
+          semanticLabel: semanticLabel,
+          overlayColor: colors.onSurface.withValues(alpha: .10),
+          shape: MiuixSquircleBorder(
+            cornerRadius: size / 2,
+            side: background == null
+                ? BorderSide.none
+                : BorderSide(color: palette.line, width: .6),
+          ),
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: background ?? Colors.transparent,
+              shape: MiuixSquircleBorder(cornerRadius: size / 2),
+            ),
+            child: content,
           ),
         ),
       ),

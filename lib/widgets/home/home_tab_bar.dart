@@ -1,3 +1,4 @@
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../services/app_style_tokens.dart';
@@ -80,7 +81,7 @@ class HomeTabBar extends StatelessWidget {
           children: [
             for (var index = 0; index < categories.length; index++) ...[
               if (index > 0) const SizedBox(width: tabSpacing),
-              _tab(index, duration, palette),
+              _tab(context, index, duration, palette),
             ],
           ],
         ),
@@ -88,44 +89,70 @@ class HomeTabBar extends StatelessWidget {
     );
   }
 
-  Widget _tab(int index, Duration duration, HomePalette palette) {
+  Widget _tab(
+    BuildContext context,
+    int index,
+    Duration duration,
+    HomePalette palette,
+  ) {
     final selected = index == selectedIndex;
     final category = categories[index];
+    final miuix = MiuixTheme.of(context);
+    final colors = miuix.colors;
     return Semantics(
       selected: selected,
-      child: HomePressable(
+      child: MiuixPressable(
         key: (tabKeys != null && index < tabKeys!.length)
             ? tabKeys![index]
             : ValueKey('home_category_$index'),
-        onTap: () => onSelect(index),
-        borderRadius: BorderRadius.zero,
+        onPressed: () => onSelect(index),
+        feedbackType: MiuixPressFeedbackType.sink,
+        shape: MiuixSquircleBorder(
+          cornerRadius: MiuixTabRowDefaults.tabRowCornerRadius,
+        ),
+        overlayColor: colors.onSurface.withValues(alpha: .10),
         // Stack follows the label width inside the horizontal scroll view.
         child: Stack(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: AnimatedDefaultTextStyle(
-                duration: duration,
-                curve: Curves.easeOutCubic,
-                style: TextStyle(
-                  fontSize: selected ? selectedSize : unselectedSize,
-                  height: 1.1,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? palette.ink : palette.muted,
+            AnimatedContainer(
+              duration: duration,
+              curve: Curves.easeOutCubic,
+              // Miuix（HyperOS）标签：选中给一层 squircle 浅底，未选中透明。
+              decoration: ShapeDecoration(
+                color: selected
+                    ? (palette.eink
+                          ? Colors.white
+                          : colors.surfaceContainerHigh)
+                    : Colors.transparent,
+                shape: MiuixSquircleBorder(
+                  cornerRadius: MiuixTabRowDefaults.tabRowCornerRadius,
                 ),
-                child: Text(category.label, maxLines: 1),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: selected ? 12 : 0,
+                ),
+                child: AnimatedDefaultTextStyle(
+                  duration: duration,
+                  curve: Curves.easeOutCubic,
+                  style: TextStyle(
+                    fontSize: selected ? selectedSize : unselectedSize,
+                    height: 1.1,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: selected ? palette.ink : palette.muted,
+                  ),
+                  child: Text(category.label, maxLines: 1),
+                ),
               ),
             ),
-            Positioned(
+            // 旧版的下划线占位保持 2dp，几何不变（滚动位置与断言不受影响）。
+            const Positioned(
               left: 0,
               right: 0,
               bottom: 0,
               height: 2,
-              child: AnimatedContainer(
-                duration: duration,
-                curve: Curves.easeOutCubic,
-                color: selected ? palette.mark : Colors.transparent,
-              ),
+              child: SizedBox.shrink(),
             ),
           ],
         ),

@@ -17,53 +17,35 @@ class AppStyleTokens extends ThemeExtension<AppStyleTokens> {
     required this.showDecorativeCodes,
   });
 
-  const AppStyleTokens.archive()
+  /// 全应用唯一一套令牌（Miuix 口径）。
+  ///
+  /// 四个命名构造保留下来只因旧引用点还在用它们；取值完全相同，
+  /// 所以无论谁构造，布局尺寸都一样。
+  static const double _panelRadius = 16; // MiuixCardDefaults.cornerRadius
+  static const double _coverRadius = 10;
+  static const double _panelPadding = 16;
+  static const double _pageGutter = 16;
+  static const double _sectionGap = 16;
+  static const double _entryGap = 12;
+
+  const AppStyleTokens._miuix()
     : style = AppThemeStyle.archive,
-      panelRadius = 4,
-      coverRadius = 3,
-      panelPadding = 16,
-      pageGutter = 24,
-      sectionGap = 24,
-      entryGap = 14,
-      showDecorativeCodes = true;
-
-  const AppStyleTokens.classic()
-    : style = AppThemeStyle.classic,
-      panelRadius = 16,
-      coverRadius = 10,
-      panelPadding = 12,
-      pageGutter = 16,
-      sectionGap = 16,
-      entryGap = 8,
+      panelRadius = _panelRadius,
+      coverRadius = _coverRadius,
+      panelPadding = _panelPadding,
+      pageGutter = _pageGutter,
+      sectionGap = _sectionGap,
+      entryGap = _entryGap,
       showDecorativeCodes = false;
 
-  const AppStyleTokens.minimal()
-    : style = AppThemeStyle.minimal,
-      panelRadius = 20,
-      coverRadius = 10,
-      panelPadding = 16,
-      pageGutter = 16,
-      sectionGap = 16,
-      entryGap = 12,
-      showDecorativeCodes = false;
+  const AppStyleTokens.archive() : this._miuix();
+  const AppStyleTokens.classic() : this._miuix();
+  const AppStyleTokens.minimal() : this._miuix();
+  const AppStyleTokens.study() : this._miuix();
 
-  /// 书斋：宣纸暖底 + 黛青点缀，圆角介于经典与极简之间，留白略宽。
-  const AppStyleTokens.study()
-    : style = AppThemeStyle.study,
-      panelRadius = 12,
-      coverRadius = 6,
-      panelPadding = 16,
-      pageGutter = 20,
-      sectionGap = 20,
-      entryGap = 12,
-      showDecorativeCodes = false;
-
-  factory AppStyleTokens.forStyle(AppThemeStyle style) => switch (style) {
-    AppThemeStyle.classic => const AppStyleTokens.classic(),
-    AppThemeStyle.archive => const AppStyleTokens.archive(),
-    AppThemeStyle.minimal => const AppStyleTokens.minimal(),
-    AppThemeStyle.study => const AppStyleTokens.study(),
-  };
+  /// 任何风格都返回同一套令牌。
+  factory AppStyleTokens.forStyle(AppThemeStyle style) =>
+      const AppStyleTokens._miuix();
 
   static AppStyleTokens of(BuildContext context) =>
       Theme.of(context).extension<AppStyleTokens>() ??

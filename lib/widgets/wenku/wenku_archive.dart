@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../services/app_style_tokens.dart';
@@ -262,12 +263,15 @@ class ArchiveRouteTitle extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppText(
+            // Miuix（HyperOS）静态顶栏的标题排版：居中、单行、省略号。
+            MiuixText(
               title,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+              style: MiuixTheme.of(context).textStyles.headline1,
+              fontWeight: FontWeight.w500,
+              color: MiuixTheme.of(context).colors.onSurface,
             ),
             if (AppStyleTokens.of(context).showDecorativeCodes) ...[
               const SizedBox(height: 3),

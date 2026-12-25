@@ -39,6 +39,7 @@ import 'package:fqapp/widgets/video_player_chrome.dart';
 import 'package:fqapp/widgets/dock_auto_hide.dart';
 import 'package:fqapp/widgets/miuix_shell_dock.dart';
 import 'package:fqapp/widgets/shell_dock.dart';
+
 import 'support/controlled_player.dart';
 
 MediaItem _item(
