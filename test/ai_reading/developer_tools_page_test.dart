@@ -9,6 +9,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:fqapp/pages/ai_reading/settings/developer_tools_page.dart';
+import 'package:fqapp/widgets/miuix/miuix_kit.dart';
 import 'package:fqapp/pages/ai_reading/settings/ai_sandbox_widgets.dart';
 import 'package:fqapp/pages/ai_reading/settings/ai_sandbox_request_page.dart';
 import 'package:fqapp/services/ai_reading/ai_client.dart';
@@ -217,7 +218,7 @@ void main() {
       final gaps = <String, double>{};
       double gap(Finder content) =>
           tester.getTopLeft(content).dy -
-          tester.getBottomLeft(find.byType(AppBar)).dy;
+          tester.getBottomLeft(find.byType(AppMiuixTopBar)).dy;
       gaps['console'] = gap(
         find.byKey(const ValueKey('sandbox-provider-summary')),
       );

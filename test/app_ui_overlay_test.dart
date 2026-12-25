@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:fqapp/services/app_theme_style.dart';
 import 'package:fqapp/services/reader_preferences.dart';
 import 'package:fqapp/widgets/desktop_settings_body.dart';
 import 'package:fqapp/widgets/home/home_back_button.dart';
+import 'package:fqapp/widgets/miuix/miuix_kit.dart';
 import 'package:fqapp/widgets/reader/reader_theme.dart';
 import 'package:fqapp/widgets/settings/settings_archive_page.dart';
 import 'package:fqapp/widgets/settings/settings_widgets.dart';
@@ -1390,11 +1392,13 @@ void main() {
     // archive ContentPanel/AppGlassSwitch vocabulary.
     expect(find.byType(SettingsGroupCard), findsWidgets);
     expect(find.byType(AppGlassSwitch), findsNothing);
-    expect(find.byType(Switch), findsWidgets);
-    // The classic feature shell paints its opaque AppBar over the body, so the
+    expect(find.byType(MiuixSwitch), findsWidgets);
+    // The classic feature shell paints its opaque top bar over the body, so the
     // first row must start just below it (single header clearance, not the
-    // archive masthead height twice).
-    final appBarBottom = tester.getBottomLeft(find.byType(AppBar)).dy;
+    // archive masthead height twice). 顶栏是 Miuix（HyperOS）静态顶栏。
+    final appBarBottom = tester
+        .getBottomLeft(find.byType(AppMiuixTopBar))
+        .dy;
     final heading = tester.getTopLeft(find.text('应用线路')).dy;
     expect(heading, greaterThan(appBarBottom));
     expect(heading - appBarBottom, lessThan(60));

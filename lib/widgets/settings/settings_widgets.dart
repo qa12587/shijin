@@ -1,6 +1,6 @@
 import '../tablet_layout.dart';
 import '../theme_backdrop.dart';
-import '../../services/app_style_tokens.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 
@@ -8,7 +8,7 @@ import '../app_ui/app_ui_scope.dart';
 import '../home/home_back_button.dart';
 import '../home/home_design.dart';
 import '../home/home_shelf.dart';
-import '../shelf/shelf_design.dart';
+import '../miuix/miuix_kit.dart';
 import 'settings_presentation.dart';
 
 /// 设置类页面的共享骨架。
@@ -19,11 +19,12 @@ import 'settings_presentation.dart';
 /// 副标题 12.5sp，开关统一走 [SettingsSwitch]。颜色一律 `HomePalette`，
 /// 墨水屏自动退化为纯黑白。
 
-/// 设置页统一的 AppBar：画布色、无 elevation / surface tint、Lucide 返回。
+/// 设置页统一的 Miuix 顶栏：页面底色、居中标题、Lucide 返回。
 ///
-/// 背景取 [HomePalette.canvas]，与 SettingsScaffold 的 body 同色；只设 body
-/// 色的旧页面在 AppBar 与 body 之间不会再出现两色拼接。
-AppBar settingsAppBar(
+/// 背景取 [HomePalette.canvas]，与 [SettingsScaffold] 的 body 同色；只设 body
+/// 色的旧页面在顶栏与 body 之间不会再出现两色拼接。Miuix 顶栏自带状态栏
+/// `SafeArea`，[AppMiuixTopBar] 负责把高度报给 `Scaffold`。
+PreferredSizeWidget settingsAppBar(
   BuildContext context, {
   required String title,
   List<Widget>? actions,
@@ -33,27 +34,12 @@ AppBar settingsAppBar(
   bool showBack = true,
 }) {
   final palette = HomePalette.of(context);
-  return AppBar(
-    backgroundColor: palette.canvas,
-    surfaceTintColor: Colors.transparent,
-    elevation: 0,
-    scrolledUnderElevation: 0,
-    centerTitle: true,
-    leadingWidth: 56,
-    automaticallyImplyLeading: false,
-    leading: showBack
-        ? Padding(
-            padding: EdgeInsets.only(
-              left: SettingsPresentation.of(context) ? 8 : 10,
-            ),
-            child: Center(
-              child: HomeBackButton(
-                size: SettingsPresentation.of(context) ? 48 : 36,
-              ),
-            ),
-          )
-        : null,
-    title: Text(title),
+  final polished = SettingsPresentation.of(context);
+  return AppMiuixTopBar(
+    title: title,
+    color: palette.canvas,
+    titleColor: palette.ink,
+    navigationIcon: showBack ? HomeBackButton(size: polished ? 48 : 36) : null,
     actions: actions,
     bottom: bottom,
   );
@@ -115,11 +101,10 @@ class SettingsScaffold extends StatelessWidget {
   }
 }
 
-/// A surface panel: `surface` fill, a 0.6dp `line` border and the shared
-/// corner radius.
+/// 一个 Miuix（HyperOS）风格面板：`surface` 底 + squircle 圆角 + 0.6dp 细描边。
 ///
-/// It is the shell behind [SettingsGroupCard] and the AI reading info cards,
-/// so a panel looks the same wherever it appears.
+/// 它是 [SettingsGroupCard] 与 AI 阅读信息卡的共同外壳：无论出现在哪个页面，
+/// 面板看起来都是同一个（圆角口径见 [miuixPanelRadius]）。
 ///
 /// Two shells share the one visual definition. With `ink` (the default for
 /// [SettingsGroupCard]) the fill is a `Material` with `Clip.antiAlias`, so
@@ -141,8 +126,7 @@ class SurfacePanel extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
 
-  /// Corner radius; defaults to 4dp in live archive presentation and
-  /// [SettingsGroupCard.radius] otherwise.
+  /// 圆角半径；省略时取 [miuixPanelRadius]（内置风格 16dp，主题包用自己的）。
   final double? radius;
 
   /// Host `InkWell` ink and clip it to the shape.
@@ -151,36 +135,26 @@ class SurfacePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = HomePalette.of(context);
-    final archiveSurface = palette.isArchive && AppUiScope.isAvailable(context);
-    final effectiveRadius = palette.custom != null
-        ? AppStyleTokens.of(context).panelRadius
-        : radius ?? (archiveSurface ? 4.0 : SettingsGroupCard.radius);
+    final shape = miuixPanelShape(context, radius: radius);
     final body = Padding(padding: padding, child: child);
     if (!ink) {
       return DecoratedBox(
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: BorderRadius.circular(effectiveRadius),
-          border: Border.all(color: palette.line, width: 0.6),
-        ),
+        decoration: ShapeDecoration(color: palette.surface, shape: shape),
         child: body,
       );
     }
     return Material(
       color: palette.surface,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(effectiveRadius),
-        side: BorderSide(color: palette.line, width: 0.6),
-      ),
+      shape: shape,
       child: body,
     );
   }
 }
 
-/// 设置分组卡片：surface 底 + 0.6dp line 描边 + 唯一圆角 token。
+/// 设置分组卡片：Miuix（HyperOS）squircle 面板 + 行间细分隔线。
 ///
-/// [children] 之间自动插入一条缩进 68dp 的分隔线（与 38dp 图标砖 +
+/// [children] 之间自动插入一条缩进 [dividerIndent] 的分隔线（与 38dp 图标砖 +
 /// 12dp 间距后的文字起点对齐）；放自定义内容时可用 [showDividers] 关掉。
 class SettingsGroupCard extends StatelessWidget {
   const SettingsGroupCard({
@@ -190,8 +164,8 @@ class SettingsGroupCard extends StatelessWidget {
     this.indent,
   });
 
-  /// 设置卡片的唯一圆角。
-  static const double radius = 20;
+  /// 设置卡片的默认圆角（Miuix 卡片口径）。
+  static const double radius = MiuixCardDefaults.cornerRadius;
 
   /// 行间分隔线的默认左侧缩进（38dp 图标砖 + 12dp 间距 + 16dp 边距）。
   static const double dividerIndent = 68;
@@ -413,11 +387,11 @@ class SettingsSectionHeader extends StatelessWidget {
       HomeSectionHeader(title: title, gutter: gutter);
 }
 
-/// 设置页开关：HomePalette 驱动，墨水屏纯黑白。
+/// 设置页开关：Miuix（HyperOS）开关，配色跟随 App。
 ///
-/// * 常规：选中 track = accentText、thumb 白；未选中 track = line。
-/// * 墨水屏：选中黑 track / 白 thumb，未选中白 track / 黑 thumb + 黑描边，
-///   两种状态在灰度上完全分开，不依赖 Material 的 tonal 色。
+/// * 常规：选中 track = 主色、thumb 白；未选中 track = `soft` 灰底。
+/// * 墨水屏：选中黑 track / 白 thumb，未选中白 track / 黑 thumb，两种状态在
+///   灰度上完全分开，不依赖主题的彩色槽位。
 class SettingsSwitch extends StatelessWidget {
   const SettingsSwitch({
     super.key,
@@ -435,44 +409,47 @@ class SettingsSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = HomePalette.of(context);
-    final eink = palette.eink;
+    final miuix = MiuixTheme.of(context).colors;
+    final colors = palette.eink
+        ? const MiuixSwitchColors(
+            checkedThumbColor: Colors.white,
+            uncheckedThumbColor: Colors.black,
+            disabledCheckedThumbColor: Colors.white,
+            disabledUncheckedThumbColor: Colors.black,
+            checkedTrackColor: Colors.black,
+            uncheckedTrackColor: Colors.white,
+            disabledCheckedTrackColor: Colors.black,
+            disabledUncheckedTrackColor: Colors.white,
+          )
+        : MiuixSwitchColors(
+            // 选中：主色轨道 + 白色滑块；未选中：柔和灰轨道（不是 Miuix 默认
+            // 的中灰，那个在奶白画布上太跳）。
+            checkedThumbColor: miuix.onPrimary,
+            uncheckedThumbColor: miuix.onSecondary,
+            disabledCheckedThumbColor: miuix.disabledOnPrimary,
+            disabledUncheckedThumbColor: miuix.disabledOnSecondary,
+            checkedTrackColor: miuix.primary,
+            uncheckedTrackColor: palette.soft,
+            disabledCheckedTrackColor: miuix.disabledPrimary,
+            disabledUncheckedTrackColor: palette.soft,
+          );
     return Semantics(
       label: semanticLabel,
-      child: Switch(
+      child: MiuixSwitch(
         key: switchKey,
         value: value,
+        enabled: onChanged != null,
         onChanged: onChanged,
-        thumbColor: WidgetStateProperty.resolveWith(
-          (states) => eink
-              ? (states.contains(WidgetState.selected)
-                    ? Colors.white
-                    : Colors.black)
-              : (states.contains(WidgetState.selected)
-                    ? Colors.white
-                    : (palette.dark ? palette.muted : Colors.white)),
-        ),
-        trackColor: WidgetStateProperty.resolveWith(
-          (states) => eink
-              ? (states.contains(WidgetState.selected)
-                    ? Colors.black
-                    : Colors.white)
-              : (states.contains(WidgetState.selected)
-                    ? palette.accentText
-                    : palette.line),
-        ),
-        trackOutlineColor: WidgetStateProperty.resolveWith(
-          (states) => eink ? Colors.black : Colors.transparent,
-        ),
+        colors: colors,
       ),
     );
   }
 }
 
-/// 设置页确认框：取消 + 确认（破坏性操作确认键用书架同款删除红）。
+/// 设置页确认框：Miuix（HyperOS）对话框，取消 + 确认。
 ///
-/// 墨水屏下删除红不进入主题（纯黑白要求），改用 [HomePalette.ink] 黑字
-/// 并给按钮加 1dp 黑描边：`secondaryContainer` 与对话框底色都是白色，
-/// 没有描边按钮边界会和对话框融为一体。
+/// 破坏性操作的确认键用主题错误色；墨水屏下主题里 `error` 就是黑，所以不会
+/// 引入彩色，白底黑字仍与对话框本体区分得开。
 /// 返回 true 仅当用户点了确认；点遮罩 / 返回键关闭按取消处理。
 Future<bool> showSettingsConfirmDialog({
   required BuildContext context,
@@ -482,37 +459,15 @@ Future<bool> showSettingsConfirmDialog({
   String cancelLabel = '取消',
   bool destructive = false,
   bool scrollable = false,
-}) async {
-  final confirmed = await showDialog<bool>(
+}) {
+  return showAppConfirmDialog(
     context: context,
-    builder: (dialogContext) {
-      final palette = HomePalette.of(dialogContext);
-      return AlertDialog(
-        scrollable: scrollable,
-        title: Text(title),
-        content: message == null ? null : Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(cancelLabel),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: destructive
-                ? FilledButton.styleFrom(
-                    foregroundColor: palette.eink
-                        ? palette.ink
-                        : ShelfTokens.deleteRed,
-                    side: palette.eink
-                        ? const BorderSide(color: Colors.black)
-                        : null,
-                  )
-                : null,
-            child: Text(confirmLabel),
-          ),
-        ],
-      );
-    },
+    title: title,
+    message: message,
+    confirmLabel: confirmLabel,
+    cancelLabel: cancelLabel,
+    destructive: destructive,
+    // 长文案（备份说明、合规提示）需要能滚动，短摘要交给 Miuix 自己排版。
+    scrollable: scrollable,
   );
-  return confirmed ?? false;
 }

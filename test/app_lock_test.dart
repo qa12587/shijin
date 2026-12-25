@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fqapp/pages/app_lock_settings_page.dart';
+import 'package:fqapp/widgets/miuix/miuix_kit.dart';
 import 'package:fqapp/services/app_lock_service.dart';
 import 'package:fqapp/services/app_theme_style.dart';
 import 'package:fqapp/services/secure_key_storage.dart';
@@ -458,7 +459,7 @@ void main() {
           reason: '$style: 启用应用锁 row must not be clipped at top of card',
         );
         if (style == AppThemeStyle.classic) {
-          final appBarRect = tester.getRect(find.byType(AppBar));
+          final appBarRect = tester.getRect(find.byType(AppMiuixTopBar));
           expect(
             cardRect.top,
             greaterThanOrEqualTo(appBarRect.bottom),

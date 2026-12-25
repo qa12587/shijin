@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fqapp/services/app_theme.dart';
@@ -12,9 +13,10 @@ import 'package:fqapp/widgets/home/home_chip.dart';
 import 'package:fqapp/widgets/home/home_design.dart';
 import 'package:fqapp/widgets/home/home_feed_states.dart';
 import 'package:fqapp/widgets/home/home_sheet.dart';
+import 'package:fqapp/widgets/miuix/miuix_app_scope.dart';
+import 'package:fqapp/widgets/miuix/miuix_kit.dart';
 import 'package:fqapp/widgets/home/home_stream_footer.dart';
 import 'package:fqapp/widgets/settings/settings_widgets.dart';
-import 'package:fqapp/widgets/shelf/shelf_design.dart';
 
 Widget _app(Widget child, {ThemeData? theme}) => MaterialApp(
   theme: theme ?? AppTheme.createTheme(Brightness.light),
@@ -200,19 +202,22 @@ void main() {
         theme: theme,
       ),
     );
-    Switch switchOf(String key) => tester.widget<Switch>(
-      find.descendant(of: find.byKey(Key(key)), matching: find.byType(Switch)),
+    MiuixSwitch switchOf(String key) => tester.widget<MiuixSwitch>(
+      find.descendant(
+        of: find.byKey(Key(key)),
+        matching: find.byType(MiuixSwitch),
+      ),
     );
 
     final on = switchOf('switch-on');
-    expect(on.thumbColor!.resolve({WidgetState.selected}), Colors.white);
-    expect(on.trackColor!.resolve({WidgetState.selected}), Colors.black);
-    expect(on.trackOutlineColor!.resolve({WidgetState.selected}), Colors.black);
+    expect(on.value, isTrue);
+    expect(on.colors!.checkedThumbColor, Colors.white);
+    expect(on.colors!.checkedTrackColor, Colors.black);
 
     final off = switchOf('switch-off');
-    expect(off.thumbColor!.resolve(const {}), Colors.black);
-    expect(off.trackColor!.resolve(const {}), Colors.white);
-    expect(off.trackOutlineColor!.resolve(const {}), Colors.black);
+    expect(off.value, isFalse);
+    expect(off.colors!.uncheckedThumbColor, Colors.black);
+    expect(off.colors!.uncheckedTrackColor, Colors.white);
   });
 
   testWidgets('流尾三态用 muted 文字色，重试可点高度不小于 44', (tester) async {
@@ -368,7 +373,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('SettingsGroupCard 单一圆角 + surface/line 描边', (tester) async {
+  testWidgets('SettingsGroupCard 走 Miuix squircle + surface/line 描边', (tester) async {
     await tester.pumpWidget(
       _app(
         SizedBox(
@@ -392,10 +397,12 @@ void main() {
           .first,
     );
     expect(material.color, palette.surface);
-    final shape = material.shape! as RoundedRectangleBorder;
+    // 卡片外形已换成 Miuix 的 squircle（方中带圆）圆角，描边仍是 line 0.6dp。
+    final shape = material.shape! as MiuixSquircleBorder;
     expect(shape.side.color, palette.line);
     expect(shape.side.width, 0.6);
-    expect(shape.borderRadius, BorderRadius.circular(SettingsGroupCard.radius));
+    expect(shape.cornerRadius, SettingsGroupCard.radius);
+    expect(shape.enabled, isTrue);
     final divider = tester.widget<Divider>(find.byType(Divider));
     expect(divider.indent, SettingsGroupCard.dividerIndent);
   });
@@ -420,7 +427,7 @@ void main() {
           .first,
     );
     expect(material.color, palette.surface);
-    final shape = material.shape! as RoundedRectangleBorder;
+    final shape = material.shape! as MiuixSquircleBorder;
     expect(shape.side.color, palette.line);
     expect(tester.widget<Text>(find.text('深色行')).style!.color, palette.ink);
   });
@@ -457,7 +464,7 @@ void main() {
     expect(subtitle.style!.color, const HomePalette(false).muted);
   });
 
-  testWidgets('SettingsScaffold 画布与 AppBar 同色且无 elevation', (tester) async {
+  testWidgets('SettingsScaffold 画布与 Miuix 顶栏同色', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: SettingsScaffold(title: '设置', body: Text('内容')),
@@ -466,11 +473,11 @@ void main() {
     const palette = HomePalette(false);
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     expect(scaffold.backgroundColor, palette.canvas);
-    final appBar = tester.widget<AppBar>(find.byType(AppBar));
-    expect(appBar.backgroundColor, palette.canvas);
-    expect(appBar.elevation, 0);
-    expect(appBar.scrolledUnderElevation, 0);
-    expect(appBar.surfaceTintColor, Colors.transparent);
+    // 设置页顶栏已换成 Miuix（HyperOS）静态顶栏，不再挂 Material AppBar。
+    expect(find.byType(AppBar), findsNothing);
+    final topBar = tester.widget<AppMiuixTopBar>(find.byType(AppMiuixTopBar));
+    expect(topBar.color, palette.canvas);
+    expect(topBar.title, '设置');
     expect(find.byTooltip('返回'), findsOneWidget);
   });
 
@@ -509,10 +516,12 @@ void main() {
     expect(tapped, 1);
   });
 
-  testWidgets('showSettingsConfirmDialog 破坏性确认使用书架删除红', (tester) async {
+  testWidgets('showSettingsConfirmDialog 破坏性确认走 Miuix 对话框', (tester) async {
     bool? confirmed;
     await tester.pumpWidget(
       MaterialApp(
+        theme: AppTheme.createTheme(Brightness.light),
+        builder: (context, child) => MiuixAppScope(child: child!),
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
@@ -536,23 +545,26 @@ void main() {
     await tester.tap(find.text('执行'));
     await tester.pumpAndSettle();
     expect(find.text('无法撤销'), findsOneWidget);
-    final confirmButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, '删除'),
+    // 弹层由根级 MiuixPopupHost 渲染，对话框本体走 Miuix 的 OverlayDialog。
+    expect(find.byType(MiuixOverlayDialog), findsOneWidget);
+    final confirmButton = tester.widget<MiuixTextButton>(
+      find.widgetWithText(MiuixTextButton, '删除'),
     );
-    expect(
-      confirmButton.style!.foregroundColor!.resolve(const {}),
-      ShelfTokens.deleteRed,
+    final theme = MiuixTheme.of(
+      tester.element(find.byType(MiuixOverlayDialog)),
     );
-    await tester.tap(find.widgetWithText(FilledButton, '删除'));
+    expect(confirmButton.colors!.contentColor, theme.colors.error);
+    await tester.tap(find.widgetWithText(MiuixTextButton, '删除'));
     await tester.pumpAndSettle();
     expect(confirmed, isTrue);
   });
 
-  testWidgets('墨水屏破坏性确认键为黑字黑描边，与白色对话框可区分', (tester) async {
+  testWidgets('墨水屏破坏性确认键为纯黑字，对话框底为白', (tester) async {
     einkModeNotifier.value = true;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.createTheme(Brightness.light, einkMode: true),
+        builder: (context, child) => MiuixAppScope(child: child!),
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
@@ -573,20 +585,16 @@ void main() {
     await tester.tap(find.text('执行'));
     await tester.pumpAndSettle();
 
-    final confirmButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, '删除'),
+    final confirmButton = tester.widget<MiuixTextButton>(
+      find.widgetWithText(MiuixTextButton, '删除'),
     );
-    final style = confirmButton.style!;
-    // 破坏红不进入墨屏主题：前景纯黑。
-    expect(style.foregroundColor!.resolve(const {}), Colors.black);
-    // secondaryContainer 与对话框底都是白色，靠 1dp 黑描边划出按钮边界。
-    final side = style.side!.resolve(const {});
-    expect(side?.color, Colors.black);
-    expect(side?.width, 1);
-    expect(
-      Theme.of(tester.element(find.byType(AlertDialog))).colorScheme.surface,
-      Colors.white,
+    // 破坏红不进入墨屏主题：错误色就是黑。
+    expect(confirmButton.colors!.contentColor, Colors.black);
+    // 对话框底色仍是白（HomePalette.surface 在墨屏是纯白）。
+    final dialog = MiuixTheme.of(
+      tester.element(find.byType(MiuixOverlayDialog)),
     );
+    expect(dialog.colors.background, Colors.white);
   });
 }
 

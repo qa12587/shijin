@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fqapp/pages/boss_key_settings_page.dart';
+import 'package:fqapp/widgets/miuix/miuix_kit.dart';
 import 'package:fqapp/pages/playback_hotkey_settings_page.dart';
 import 'package:fqapp/pages/settings_page.dart';
 import 'package:fqapp/services/app_theme.dart';
@@ -654,7 +655,7 @@ void main() {
         final page = find.byType(BossKeySettingsPage);
         final titleBar = find.descendant(
           of: page,
-          matching: find.byType(AppBar),
+          matching: find.byType(AppMiuixTopBar),
         );
         final card = find.descendant(
           of: page,

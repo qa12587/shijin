@@ -1,3 +1,4 @@
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -90,7 +91,7 @@ void main() {
     await tester.tap(find.text('切换到兼容模式'));
     await tester.pumpAndSettle();
     expect(find.text('切换到兼容模式'), findsNothing);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<MiuixSwitch>(find.byType(MiuixSwitch)).value, isFalse);
     await tester.ensureVisible(find.text('登录并继续'));
     await tester.tap(find.text('登录并继续'));
     await tester.pumpAndSettle();
@@ -221,7 +222,7 @@ void main() {
     );
     await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<MiuixSwitch>(find.byType(MiuixSwitch)).value, isFalse);
   });
 
   group('WebDAV skip HTTPS certificate verification UI', () {
@@ -251,7 +252,7 @@ void main() {
         expect(switchFinder, findsOneWidget);
         expect(find.text('跳过 HTTPS 证书验证'), findsOneWidget);
         expect(find.textContaining('中间人截获'), findsOneWidget);
-        expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+        expect(tester.widget<MiuixSwitch>(find.byType(MiuixSwitch)).value, isFalse);
 
         await tester.enterText(
           find.byKey(const ValueKey('sync-field-服务器地址')),
@@ -273,14 +274,14 @@ void main() {
         expect(find.textContaining('pan.server.lan'), findsWidgets);
         await tester.tap(find.text('取消'));
         await tester.pumpAndSettle();
-        expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+        expect(tester.widget<MiuixSwitch>(find.byType(MiuixSwitch)).value, isFalse);
 
         // Confirming enables it.
         await tester.tap(switchFinder);
         await tester.pumpAndSettle();
         await tester.tap(find.text('了解风险并开启'));
         await tester.pumpAndSettle();
-        expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+        expect(tester.widget<MiuixSwitch>(find.byType(MiuixSwitch)).value, isTrue);
 
         // Changing only the path on the same server keeps it ON.
         await tester.enterText(
@@ -288,7 +289,7 @@ void main() {
           'https://pan.server.lan/fqapp/sub/',
         );
         await tester.pump();
-        expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+        expect(tester.widget<MiuixSwitch>(find.byType(MiuixSwitch)).value, isTrue);
 
         // Changing to a different server host resets it back to OFF.
         await tester.enterText(
@@ -296,7 +297,7 @@ void main() {
           'https://dav.example.com/fqapp/',
         );
         await tester.pump();
-        expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+        expect(tester.widget<MiuixSwitch>(find.byType(MiuixSwitch)).value, isFalse);
 
         // Switch back to intranet server, re-confirm, connect and save.
         await tester.enterText(

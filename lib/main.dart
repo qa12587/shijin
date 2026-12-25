@@ -4,6 +4,7 @@ import 'services/tablet_preferences.dart';
 import 'pages/drama_calendar_page.dart';
 import 'widgets/tablet_layout.dart';
 import 'widgets/liquid_theme_reveal.dart';
+import 'widgets/miuix/miuix_app_scope.dart';
 import 'widgets/system_insets_scope.dart';
 import 'services/audio_downloader.dart';
 import 'widgets/desktop_app_frame.dart';
@@ -677,10 +678,16 @@ class _FqAppState extends State<FqApp> {
                             child: app,
                           ),
                         );
+                        // Miuix 接线放在 builder 最外层：根 Navigator 与所有
+                        // Overlay 都在它里面，任何页面（含纯 Material Scaffold
+                        // 的页面）都能读到 Miuix 主题并弹 Miuix 弹层 / 提示条，
+                        // 不需要逐页各接一次。主题仍由 MaterialApp 的
+                        // theme/darkTheme 决定，这里只做映射。
+                        final miuixScoped = MiuixAppScope(child: app);
                         return AppLockGate(
                           child: BookCoverScope(
                             notifier: BookCoverPreferences.instance,
-                            child: app,
+                            child: miuixScoped,
                           ),
                         );
                       },

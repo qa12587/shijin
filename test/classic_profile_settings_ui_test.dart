@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -136,7 +137,7 @@ void main() {
       );
       expect(find.byType(AppGlassSwitch), findsNothing);
       final before = BookOpenPreferences.instance.shelfDirectReader.value;
-      await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
+      await tester.tap(find.descendant(of: row, matching: find.byType(MiuixSwitch)));
       await tester.pumpAndSettle();
       expect(BookOpenPreferences.instance.shelfDirectReader.value, !before);
       await tester.scrollUntilVisible(

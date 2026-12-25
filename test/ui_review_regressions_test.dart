@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -228,14 +229,14 @@ void main() {
     await tester.pumpAndSettle();
     final toggle = find.byKey(const ValueKey('audio-auto-next'));
     await tester.ensureVisible(toggle);
-    expect(tester.widget<Switch>(toggle).value, isTrue);
+    expect(tester.widget<MiuixSwitch>(toggle).value, isTrue);
     await tester.tap(toggle);
     await _flush(tester);
-    expect(tester.widget<Switch>(toggle).value, isFalse);
+    expect(tester.widget<MiuixSwitch>(toggle).value, isFalse);
     expect(session.store.entry?['autoAdvance'], isFalse);
     await tester.tap(toggle);
     await _flush(tester);
-    expect(tester.widget<Switch>(toggle).value, isTrue);
+    expect(tester.widget<MiuixSwitch>(toggle).value, isTrue);
     expect(session.store.entry?['autoAdvance'], isTrue);
   });
 
@@ -252,7 +253,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
       final toggle = find.byKey(const ValueKey('audio-auto-next'));
-      expect(tester.widget<Switch>(toggle).onChanged, isNull);
+      expect(tester.widget<MiuixSwitch>(toggle).onChanged, isNull);
       source.complete(
         const AudioSource(
           itemId: 'c1',
@@ -261,7 +262,7 @@ void main() {
         ),
       );
       await _flush(tester);
-      expect(tester.widget<Switch>(toggle).onChanged, isNotNull);
+      expect(tester.widget<MiuixSwitch>(toggle).onChanged, isNotNull);
       // 面板顶部多了官方的「语速/定时/音色」三行，开关可能落在视口外。
       await tester.ensureVisible(toggle);
       await tester.tap(toggle);

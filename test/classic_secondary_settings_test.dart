@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +23,7 @@ import 'package:fqapp/pages/text_replacement_page.dart';
 import 'package:fqapp/services/app_build_info.dart';
 import 'package:fqapp/services/app_log.dart';
 import 'package:fqapp/services/app_theme.dart';
+import 'package:fqapp/widgets/miuix/miuix_kit.dart';
 import 'package:fqapp/services/app_theme_style.dart';
 import 'package:fqapp/services/library_store.dart';
 import 'package:fqapp/services/shelf_store.dart';
@@ -106,7 +108,7 @@ void main() {
     expect(find.byType(SettingsGroupCard), findsWidgets);
     expect(find.byType(ContentPanel), findsNothing);
     // LAN sharing is the Material switch again, not the archive lens.
-    expect(find.byType(Switch), findsWidgets);
+    expect(find.byType(MiuixSwitch), findsWidgets);
     expect(find.byType(AppGlassSwitch), findsNothing);
     expect(find.text('局域网共享'), findsOneWidget);
 
@@ -134,7 +136,7 @@ void main() {
   });
 
   testWidgets(
-    'classic log page keeps the settings AppBar and its empty state',
+    'classic log page keeps the settings top bar and its empty state',
     (tester) async {
       // Store setup can log unavailable platform keys; this fixture is empty.
       AppLog.instance.clear();
@@ -177,13 +179,13 @@ void main() {
       TextReplacementPage(store: store),
     );
 
-    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(AppMiuixTopBar), findsOneWidget);
     expect(find.byType(WenkuPage), findsNothing);
     expect(find.byType(ContentNotice), findsNothing);
     expect(find.text('还没有替换规则'), findsOneWidget);
     // The enable row is a classic SettingsRow with a Material switch.
     expect(find.byKey(const ValueKey('replacement-enabled')), findsOneWidget);
-    expect(find.byType(Switch), findsOneWidget);
+    expect(find.byType(MiuixSwitch), findsOneWidget);
     expect(find.byType(AppGlassSwitch), findsNothing);
     // The add action sits in the fixed bottom bar as a filled button.
     expect(find.widgetWithText(FilledButton, '添加规则'), findsOneWidget);
@@ -214,7 +216,7 @@ void main() {
     expect(find.byKey(const ValueKey('replacement-edit-0')), findsOneWidget);
     expect(find.text('漂亮国'), findsOneWidget);
     expect(find.byType(GlassPillButton), findsOneWidget);
-    expect(find.byType(Switch), findsNothing);
+    expect(find.byType(MiuixSwitch), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -355,7 +357,7 @@ void main() {
 
     final store = await pumpStyled(tester, const FanqieHistoryImportPage());
 
-    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(AppMiuixTopBar), findsOneWidget);
     expect(find.byType(WenkuPage), findsNothing);
     expect(find.text('导入番茄书架'), findsOneWidget);
     expect(find.text('从番茄账号读取'), findsOneWidget);
@@ -393,7 +395,7 @@ void main() {
 
     final store = await pumpStyled(tester, const LibraryBackupPage());
 
-    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(AppMiuixTopBar), findsOneWidget);
     expect(find.byType(WenkuPage), findsNothing);
     for (final title in ['导出备份', '按书导出 AI 资产', '从备份文件恢复', '导入番茄书架']) {
       expect(find.text(title), findsOneWidget);
@@ -488,14 +490,14 @@ void main() {
       await tester.tap(find.widgetWithText(SettingsCategoryRow, '数据与同步'));
       await tester.pumpAndSettle();
       expect(find.text('备份与导入'), findsOneWidget);
-      expect(find.byType(AppBar), findsOneWidget);
+      expect(find.byType(AppMiuixTopBar), findsOneWidget);
 
       // A secondary page pushed inside the pane keeps a working back button
       // and still gets back to the category list.
       await tester.tap(find.widgetWithText(SettingsRow, '备份与导入'));
       await tester.pumpAndSettle();
       expect(find.text('书架随你走'), findsOneWidget);
-      expect(find.byType(AppBar), findsOneWidget);
+      expect(find.byType(AppMiuixTopBar), findsOneWidget);
       expect(find.byTooltip('返回'), findsOneWidget);
       await tester.tap(find.byTooltip('返回'));
       await tester.pumpAndSettle();

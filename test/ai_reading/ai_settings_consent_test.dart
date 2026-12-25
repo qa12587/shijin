@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -165,7 +166,7 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
     await settle(tester);
     // The master switch lives in the summary card, which is first on the page.
-    await tester.tap(find.byType(Switch).first);
+    await tester.tap(find.byType(MiuixSwitch).first);
     await settle(tester);
     expect(find.text('把章节正文和读者评论发给第三方？'), findsOneWidget);
     await tester.tap(find.text('暂不开启'));

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show SemanticsRole;
 
+import 'package:flutter_miuix/miuix.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/app_theme.dart';
@@ -136,7 +137,9 @@ Future<T?> showAppMenu<T>({
             shape:
                 shape ??
                 popup.shape ??
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                // 没有主题自定义形状时走 Miuix 的超椭圆圆角（与卡片同一套口径，
+                // 只是菜单不下发描边）。
+                const MiuixSquircleBorder(cornerRadius: MiuixCardDefaults.cornerRadius),
             clipBehavior: Clip.antiAlias,
             elevation: monochrome ? 0 : 6,
             shadowColor: Colors.black.withValues(

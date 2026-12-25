@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hive_ce/hive.dart';
@@ -33,10 +34,11 @@ import 'package:fqapp/services/swipe_guide_store.dart';
 import 'package:fqapp/services/digg_store.dart';
 import 'package:fqapp/widgets/tab_swipe_area.dart';
 import 'package:fqapp/widgets/home/classic_home_tab_bar.dart';
+import 'package:fqapp/widgets/home/home_design.dart';
 import 'package:fqapp/widgets/video_player_chrome.dart';
 import 'package:fqapp/widgets/dock_auto_hide.dart';
+import 'package:fqapp/widgets/miuix_shell_dock.dart';
 import 'package:fqapp/widgets/shell_dock.dart';
-import 'package:fqapp/widgets/wenku/wenku_ui.dart';
 import 'support/controlled_player.dart';
 
 MediaItem _item(
@@ -1431,8 +1433,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // Scoped to the bar: the home page's own category strip also has a 短剧 entry.
-    Finder navLabel(String label) =>
-        find.descendant(of: find.byType(GlassDock), matching: find.text(label));
+    // 档案风格的底栏已经是 Miuix（HyperOS）导航栏。
+    Finder navLabel(String label) => find.descendant(
+      of: find.byType(MiuixShellDock),
+      matching: find.text(label),
+    );
 
     final home = tester.getCenter(navLabel('首页')).dx;
     final drama = tester.getCenter(navLabel('短剧')).dx;
@@ -1474,21 +1479,27 @@ void main() {
     // 用户已移除右侧追剧入口。
     expect(find.text('追剧'), findsNothing);
 
-    // 浅色外观下：推荐是视频流，dock 仍是深色玻璃；切到看剧（浅色页）后
-    // dock 跟着回浅色，不能页面是奶白、dock 还是一条黑的。
-    Brightness dockBrightness() =>
-        Theme.of(tester.element(find.byType(GlassDock))).brightness;
+    // 浅色外观下：推荐是视频流，底栏按深色绘制；切到看剧（浅色页）后
+    // 底栏跟着回浅色，不能页面是奶白、底栏还是一条黑的。
+    Color dockBackground() => tester
+        .widget<MiuixNavigationBar>(
+          find.descendant(
+            of: find.byType(MiuixShellDock),
+            matching: find.byType(MiuixNavigationBar),
+          ),
+        )
+        .color!;
     ShellDock shellDock() => tester.widget<ShellDock>(find.byType(ShellDock));
 
-    expect(dockBrightness(), Brightness.dark);
+    expect(dockBackground(), const Color(0xFF161619));
     expect(shellDock().staticMaterial, isTrue, reason: '视频流上不做实时折射');
     await tester.tap(find.text('看剧'));
     await tester.pumpAndSettle();
-    expect(dockBrightness(), Brightness.light);
+    expect(dockBackground(), const HomePalette(false).surface);
     expect(shellDock().staticMaterial, isFalse);
     await tester.tap(find.text('推荐'));
     await tester.pumpAndSettle();
-    expect(dockBrightness(), Brightness.dark);
+    expect(dockBackground(), const Color(0xFF161619));
     expect(shellDock().staticMaterial, isTrue);
     // The shell mounts its own DramaPage without seams, so its inline session
     // starts a real directory request here. Advance past the client timeout to
