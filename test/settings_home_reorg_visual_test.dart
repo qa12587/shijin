@@ -195,7 +195,7 @@ void main() {
       final aboutEntry = find.byKey(const ValueKey('settings-entry-关于'));
       expect(aboutEntry.hitTestable(), findsOneWidget);
       expect(tester.getBottomLeft(aboutEntry).dy, lessThanOrEqualTo(800));
-      expect(find.text('主题与语言'), findsOneWidget);
+      expect(find.text('外观'), findsOneWidget);
       expect(find.text('显示与布局'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await _capture(

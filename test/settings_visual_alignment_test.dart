@@ -86,10 +86,8 @@ void main() {
     expect(find.byType(SettingsArchivePage), findsNothing);
     expect(find.text('主题模式'), findsOneWidget);
     expect(find.text('浅色'), findsOneWidget);
-    expect(find.text('主题切换动画'), findsOneWidget);
-    await tester.tap(find.text('主题切换动画'));
-    await tester.pumpAndSettle();
-    expect(themeTransitionEnabledNotifier.value, isFalse);
+    // 主题切换动画开关已随主题功能一起移除。
+    expect(find.text('主题切换动画'), findsNothing);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool(themeTransitionEnabledKey), isFalse);
     einkModeNotifier.value = true;

@@ -109,7 +109,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('settings-entry-外观与显示')));
       await tester.pumpAndSettle();
       expect(find.byType(SettingsGroupCard), findsNWidgets(2));
-      expect(find.text('主题与语言'), findsOneWidget);
+      expect(find.text('外观'), findsOneWidget);
       expect(find.text('显示与布局'), findsOneWidget);
       final modeRow = find.widgetWithText(SettingsRow, '主题模式');
       expect(modeRow, findsOneWidget);

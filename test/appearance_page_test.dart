@@ -94,7 +94,8 @@ void main() {
     expect(find.text('自定义颜色'), findsNothing);
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
-      HomePalette(false, style: AppThemeStyle.archive).canvas,
+      // mount() 把这个 store pin 成 classic 作对照；画布跟随 store 当前风格。
+      HomePalette(false, style: AppThemeStyle.classic).canvas,
     );
     await tester.pumpAndSettle();
     expect(tester.state(find.byType(AppearancePage)), same(page));
