@@ -246,7 +246,7 @@ void main() {
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
-  }, skip: '主题功能已移除（仅保留 Miuix 外观）');
+  }, skip: true);
 
   testWidgets(
     'weekly chart keeps recorded totals when drama visibility changes',

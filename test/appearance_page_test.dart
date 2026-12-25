@@ -143,8 +143,8 @@ void main() {
       await tap(tester, '跟随');
       expect(sp.getString(themeModeKey), 'system');
     },
-  ,
-    skip: '主题包/自定义配色已移除');
+    skip: true,
+  );
   testWidgets(
     'background expands and edits night without changing the active day mode',
     (tester) async {
@@ -167,8 +167,8 @@ void main() {
       expect(find.byKey(const ValueKey('theme-seed-picker')), findsOneWidget);
       expect(store.themes, isEmpty);
     },
-  ,
-    skip: '主题包/自定义配色已移除');
+    skip: true,
+  );
   testWidgets('type, scale and material propagate and survive reload', (
     tester,
   ) async {

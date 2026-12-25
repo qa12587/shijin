@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/app_theme.dart';
 import '../services/app_theme_style.dart';
@@ -34,7 +33,6 @@ class _AppearancePageState extends State<AppearancePage> {
   };
   AppThemeStyleStore get store => widget.store ?? AppThemeStyleStore.instance;
   final prefs = AppearancePreferences.instance;
-  bool _expanded = false;
   bool _busy = false;
   bool? _supportsIcons;
 
@@ -46,11 +44,6 @@ class _AppearancePageState extends State<AppearancePage> {
 
   Future<void> _load() async {
     await store.load();
-    try {
-      final storage = await SharedPreferences.getInstance();
-    } catch (_) {
-      // The selected package remains available if this local hint is missing.
-    }
     final supported = await ThemeLauncherIconService.isSupported();
     if (supported) await ThemeLauncherIconService.currentIcon();
     if (mounted) setState(() => _supportsIcons = supported);
@@ -185,7 +178,6 @@ class _AppearancePageState extends State<AppearancePage> {
       final iconMismatch =
           _supportsIcons == true && iconName != store.desiredLauncherIcon;
       final padding = MediaQuery.paddingOf(context);
-      final accent = ink ? palette.ink : Theme.of(context).colorScheme.primary;
       return SettingsPresentation(
         child: SettingsScaffold(
           title: '外观',

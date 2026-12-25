@@ -40,6 +40,7 @@ import '../widgets/desktop_settings_body.dart';
 import '../widgets/theme_backdrop.dart';
 import '../widgets/desktop_shell_scope.dart';
 import '../widgets/home/home_design.dart';
+import '../widgets/liquid_theme_reveal.dart';
 import '../widgets/settings/settings_archive_rows.dart';
 import '../widgets/settings/settings_widgets.dart';
 import '../widgets/settings/settings_home_list.dart';
