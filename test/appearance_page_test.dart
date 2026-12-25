@@ -118,8 +118,10 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, '外观定制');
     expect(find.byType(AppearancePage), findsOneWidget);
-    await tap(tester, '主题管理');
-    expect(find.byType(ThemePage), findsOneWidget);
+    // 主题管理/自定义配色入口已移除，外观页只剩显示模式、字体字号与组件材质。
+    expect(find.text('主题管理'), findsNothing);
+    expect(find.text('自定义颜色'), findsNothing);
+    expect(find.text('内置'), findsNothing);
   });
   testWidgets(
     'display choices persist independently and a package can be restored',
@@ -141,7 +143,8 @@ void main() {
       await tap(tester, '跟随');
       expect(sp.getString(themeModeKey), 'system');
     },
-  );
+  ,
+    skip: '主题包/自定义配色已移除');
   testWidgets(
     'background expands and edits night without changing the active day mode',
     (tester) async {
@@ -164,7 +167,8 @@ void main() {
       expect(find.byKey(const ValueKey('theme-seed-picker')), findsOneWidget);
       expect(store.themes, isEmpty);
     },
-  );
+  ,
+    skip: '主题包/自定义配色已移除');
   testWidgets('type, scale and material propagate and survive reload', (
     tester,
   ) async {

@@ -13,8 +13,6 @@ import '../widgets/liquid_theme_reveal.dart';
 import '../widgets/home/home_design.dart';
 import '../widgets/settings/settings_presentation.dart';
 import '../widgets/settings/settings_widgets.dart';
-import 'theme_editor_page.dart';
-import 'theme_page.dart';
 
 /// The mode selects a workspace, while the style store owns the actual
 /// selection. Opening custom controls never installs a blank theme.
@@ -27,7 +25,6 @@ class AppearancePage extends StatefulWidget {
 }
 
 class _AppearancePageState extends State<AppearancePage> {
-  static const _modeKey = 'appearance_built_in';
   static const _icons = {
     'theme': '跟随主题',
     'default': '默认',
@@ -37,7 +34,6 @@ class _AppearancePageState extends State<AppearancePage> {
   };
   AppThemeStyleStore get store => widget.store ?? AppThemeStyleStore.instance;
   final prefs = AppearancePreferences.instance;
-  bool _builtIn = false;
   bool _expanded = false;
   bool _busy = false;
   bool? _supportsIcons;
@@ -52,12 +48,6 @@ class _AppearancePageState extends State<AppearancePage> {
     await store.load();
     try {
       final storage = await SharedPreferences.getInstance();
-      if (mounted && !_busy && store.selectedId == null) {
-        setState(
-          () => _builtIn =
-              store.lastPackageId != null || storage.get(_modeKey) == true,
-        );
-      }
     } catch (_) {
       // The selected package remains available if this local hint is missing.
     }
@@ -86,66 +76,10 @@ class _AppearancePageState extends State<AppearancePage> {
     }
   }
 
-  Future<void> _switchMode(bool builtIn) => _run(() async {
-    final storage = await SharedPreferences.getInstance();
-    if (!mounted ||
-        einkModeNotifier.value ||
-        builtIn == (_builtIn && store.selectedId == null)) {
-      return;
-    }
-    if (builtIn && store.selectedId != null) {
-      if (!await store.select(store.value)) {
-        throw StateError('Built-in selection');
-      }
-    } else if (!builtIn && store.selectedId == null) {
-      final id = store.lastPackageId;
-      if (id != null) {
-        if (!await store.selectPackage(id)) {
-          throw StateError('Package selection');
-        }
-      }
-    }
-    if (mounted) setState(() => _builtIn = builtIn);
-    if (!await storage.setBool(_modeKey, builtIn)) throw StateError('Mode');
-  });
-
   Future<void> _display(ThemeMode value) => _run(() async {
     LiquidThemeReveal.setOrigin(context);
     await setAppAppearance(mode: value);
   });
-
-  Future<void> _edit([Brightness? background]) async {
-    if (einkModeNotifier.value) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ThemeEditorPage(
-          store: store,
-          baseStyle: store.value,
-          package: store.selectedPackage,
-          backgroundMode: background,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _manage() async {
-    final before = store.selectedId;
-    final style = store.value;
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => ThemePage(store: store)));
-    if (!mounted) return;
-    if (store.selectedId != null ||
-        before != store.selectedId ||
-        style != store.value) {
-      final builtIn = store.selectedId == null;
-      setState(() => _builtIn = builtIn);
-      await _run(() async {
-        final storage = await SharedPreferences.getInstance();
-        if (!await storage.setBool(_modeKey, builtIn)) throw StateError('Mode');
-      });
-    }
-  }
 
   Future<void> _choose<T extends Object>(
     String title,
@@ -239,7 +173,6 @@ class _AppearancePageState extends State<AppearancePage> {
       final palette = HomePalette.of(context);
       final ink = palette.eink;
       final lite = useLightEffects || ink || MediaQuery.highContrastOf(context);
-      final builtIn = ink || (_builtIn && store.selectedId == null);
       final presentation = store.selectedPackage?.presentation(
         Theme.of(context).brightness,
       );
@@ -267,25 +200,9 @@ class _AppearancePageState extends State<AppearancePage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!ink) ...[
-                  CurrentThemeCard(
-                    selectedStyle: store.value,
-                    selectedPackage: store.selectedPackage,
-                    eink: false,
-                    compact: true,
-                  ),
-                  const SizedBox(height: 14),
                   SettingsGroupCard(
                     showDividers: false,
                     children: [
-                      _Segments<bool>(
-                        title: '主题模式',
-                        value: builtIn,
-                        options: const {
-                          false: (LucideIcons.palette, '自定义'),
-                          true: (LucideIcons.layout_grid, '内置'),
-                        },
-                        onSelect: _switchMode,
-                      ),
                       _Segments<ThemeMode>(
                         title: '显示模式',
                         value: themeModeNotifier.value,
@@ -311,84 +228,11 @@ class _AppearancePageState extends State<AppearancePage> {
                         subtitle: '切换到跟随系统以恢复彩色外观',
                         onTap: () => _display(ThemeMode.system),
                       ),
-                    if (builtIn)
-                      for (final style in AppThemeStyle.values)
-                        SettingsRow(
-                          title: style.label,
-                          subtitle: style.description,
-                          icon: switch (style) {
-                            AppThemeStyle.classic => LucideIcons.layout_grid,
-                            AppThemeStyle.archive => LucideIcons.square_library,
-                            AppThemeStyle.minimal =>
-                              LucideIcons.panels_top_left,
-                            AppThemeStyle.study => LucideIcons.book_open,
-                          },
-                          trailing: Semantics(
-                            selected: store.value == style,
-                            child: Icon(
-                              store.value == style
-                                  ? Icons.check_circle_rounded
-                                  : Icons.circle_outlined,
-                              size: 20,
-                              color: store.value == style
-                                  ? accent
-                                  : palette.line,
-                            ),
-                          ),
-                          onTap: () => _run(() async {
-                            if (!await store.select(style)) {
-                              throw StateError('Theme selection');
-                            }
-                          }),
-                        )
-                    else ...[
-                      _Option(
-                        icon: LucideIcons.swatch_book,
-                        title: '主题管理',
-                        value: '已安装 ${store.themes.length} 项',
-                        onTap: _manage,
-                      ),
-                      _Option(
-                        icon: LucideIcons.palette,
-                        title: '自定义颜色',
-                        value: '日间与夜间配色',
-                        onTap: () => _edit(),
-                      ),
-                      SettingsRow(
-                        icon: LucideIcons.image,
-                        title: '自定义背景',
-                        trailing: Icon(
-                          _expanded
-                              ? LucideIcons.chevron_up
-                              : LucideIcons.chevron_down,
-                          size: 18,
-                          color: palette.muted,
-                        ),
-                        onTap: () => setState(() => _expanded = !_expanded),
-                      ),
-                      if (_expanded)
-                        for (final brightness in [
-                          Brightness.light,
-                          Brightness.dark,
-                        ])
-                          ColoredBox(
-                            color: palette.canvas.withValues(alpha: .6),
-                            child: _Option(
-                              icon: brightness == Brightness.light
-                                  ? LucideIcons.sun
-                                  : LucideIcons.moon,
-                              title: brightness == Brightness.light
-                                  ? '日间背景'
-                                  : '夜间背景',
-                              value:
-                                  presentation?.background(brightness).path ==
-                                      null
-                                  ? '未设置'
-                                  : '已设置',
-                              onTap: () => _edit(brightness),
-                            ),
-                          ),
-                    ],
+                    const SettingsRow(
+                      icon: LucideIcons.swatch_book,
+                      title: '界面风格',
+                      subtitle: 'Miuix（HyperOS）',
+                    ),
                   ],
                 ),
                 Padding(

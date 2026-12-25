@@ -95,9 +95,8 @@ void main() {
     expect(material.shape, isNull);
     await tester.tap(find.byKey(const ValueKey('settings-entry-外观与显示')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(SettingsRow, '主题风格'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ThemePage), findsOneWidget);
+    // 主题风格入口已移除：应用固定一套 Miuix（HyperOS）外观。
+    expect(find.text('主题风格'), findsNothing);
     expect(find.byType(SettingsScaffold), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -247,7 +246,7 @@ void main() {
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
-  });
+  }, skip: '主题功能已移除（仅保留 Miuix 外观）');
 
   testWidgets(
     'weekly chart keeps recorded totals when drama visibility changes',

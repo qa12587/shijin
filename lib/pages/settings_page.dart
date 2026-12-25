@@ -39,7 +39,6 @@ import '../services/sync/multi_device_sync_service.dart';
 import '../widgets/desktop_settings_body.dart';
 import '../widgets/theme_backdrop.dart';
 import '../widgets/desktop_shell_scope.dart';
-import '../widgets/liquid_theme_reveal.dart';
 import '../widgets/home/home_design.dart';
 import '../widgets/settings/settings_archive_rows.dart';
 import '../widgets/settings/settings_widgets.dart';
@@ -68,7 +67,6 @@ import 'txt_toc_rules_page.dart';
 import '../l10n/app_localizations.dart';
 import '../services/app_locale_service.dart';
 import 'language_settings_page.dart';
-import 'theme_page.dart';
 import 'appearance_page.dart';
 import 'shell_layout_page.dart';
 import 'book_cover_settings_page.dart';
@@ -180,44 +178,21 @@ class _SettingsPageState extends State<SettingsPage> {
         // 时会重新判定，OLED 行不必退出重进就能出现或消失。
         sectionsBuilder: (context) => [
           SettingsCategorySection(
-            title: '主题与语言',
+            title: '外观',
             items: [
               SettingsItem(
                 icon: CupertinoIcons.paintbrush_fill,
                 title: '外观定制',
-                subtitle: '主题管理、配色、背景与字体',
-                keywords: const [
-                  '自定义颜色',
-                  '组件材质',
-                  '液态玻璃',
-                  '切换图标',
-                  '字体大小',
-                  '界面字体',
-                ],
+                // 主题风格与主题包已移除：应用固定一套 Miuix（HyperOS）外观，
+                // 这里只剩字体、字号与组件材质。
+                subtitle: '字体、字号与组件材质',
+                keywords: const ['组件材质', '液态玻璃', '字体大小', '界面字体'],
                 onTap: (context, _) => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const AppearancePage()),
                 ),
               ),
               _themeModeItem(),
-              SettingsItem(
-                icon: CupertinoIcons.paintbrush,
-                title: '主题风格',
-                subtitle: '内置主题、自定义配色与主题库',
-                keywords: const ['经典', '档案', '极简', '书斋', '配色', '外观'],
-                trailingBuilder: (_) => ListenableBuilder(
-                  listenable: AppThemeStyleStore.instance,
-                  builder: (_, _) => Text(
-                    AppThemeStyleStore.instance.selectedLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                onTap: (context, _) => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ThemePage()),
-                ),
-              ),
               SettingsItem(
                 icon: CupertinoIcons.globe,
                 title: l10n.settingsLanguageTitle,
@@ -279,7 +254,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               _effectsItem(),
-              _themeTransitionItem(),
               if (!AppStyleTokens.of(context).isArchive)
                 _shelfHeaderStyleItem(),
               _shelfUnreadCountItem(),
@@ -1035,44 +1009,6 @@ class _SettingsPageState extends State<SettingsPage> {
           }
         },
       ),
-    ),
-  );
-
-  SettingsItem _themeTransitionItem() => SettingsItem(
-    icon: Icons.water_drop_outlined,
-    title: '主题切换动画',
-    subtitle: einkModeNotifier.value ? '墨水屏模式下自动禁用' : '深浅色切换时以液体上涨揭示新主题',
-    rowBuilder: (context) => ListenableBuilder(
-      listenable: Listenable.merge([
-        themeTransitionEnabledNotifier,
-        einkModeNotifier,
-      ]),
-      builder: (context, _) {
-        final eink = einkModeNotifier.value;
-        return SettingsToggleRow(
-          icon: Icons.water_drop_outlined,
-          title: '主题切换动画',
-          description: eink ? '墨水屏模式下自动禁用' : '深浅色切换时以液体上涨揭示新主题',
-          value: !eink && themeTransitionEnabledNotifier.value,
-          onChanged: eink
-              ? null
-              : (value) async {
-                  themeTransitionEnabledNotifier.value = value;
-                  try {
-                    final sp = await SharedPreferences.getInstance();
-                    if (!await sp.setBool(themeTransitionEnabledKey, value)) {
-                      throw StateError('Theme animation preference not saved');
-                    }
-                  } catch (_) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('动画设置已更新，但未能保存')),
-                      );
-                    }
-                  }
-                },
-        );
-      },
     ),
   );
 

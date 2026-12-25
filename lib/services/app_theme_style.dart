@@ -8,25 +8,35 @@ import 'theme_font_registry.dart';
 import 'theme_launcher_icon.dart';
 import 'theme_package.dart';
 
-/// 应用外观。**只有一套**：Miuix（HyperOS）风格。
-///
-/// 历史上这里还有 classic / minimal / study 三种风格与主题包系统，现已移除：
-/// 保留三个静态常量作为**兼容别名**，让旧引用点（含测试）不必逐个改写，
-/// 但它们一律等于 [archive]；`AppThemeStyle.values` 也只剩一项，所以
-/// `for (final style in AppThemeStyle.values)` 之类的循环自然只跑一次。
+/// Visual presentation is independent from light/dark mode, reader paper and
+/// the user's shelf layout. Unknown values preserve the existing archive UI.
 enum AppThemeStyle {
-  archive;
+  classic,
+  archive,
+  minimal,
+  study;
 
-  /// 兼容别名：已统一为档案（Miuix）外观。
-  static const AppThemeStyle classic = AppThemeStyle.archive;
-  static const AppThemeStyle minimal = AppThemeStyle.archive;
-  static const AppThemeStyle study = AppThemeStyle.archive;
+  String get label => switch (this) {
+    classic => '经典主题',
+    archive => '档案主题',
+    minimal => '极简主题',
+    study => '书斋主题',
+  };
 
-  String get label => 'Miuix 主题';
+  String get description => switch (this) {
+    classic => '老版界面 · 封面书架 · 阅读统计',
+    archive => '纸张底色 · 档案编号 · 留白排版',
+    minimal => '中性底色 · 分组卡片 · 克制留白',
+    study => '宣纸暖底 · 黛青点缀 · 温润圆角',
+  };
 
-  String get description => 'HyperOS 风格组件 · 超椭圆圆角 · 统一配色';
-
-  static AppThemeStyle fromStorage(Object? value) => archive;
+  static AppThemeStyle fromStorage(Object? value) => switch (value) {
+    'classic' => classic,
+    'archive' => archive,
+    'minimal' => minimal,
+    'study' => study,
+    _ => archive,
+  };
 }
 
 /// Device-local theme selection. Loading cannot overwrite a newer UI choice,
@@ -41,7 +51,9 @@ class AppThemeStyleStore extends ValueNotifier<AppThemeStyle> {
 
   /// The app-wide store uses the classic UI for a fresh install. Isolated
   /// stores keep the archive default unless their caller opts into a fallback.
-  static final instance = AppThemeStyleStore();
+  static final instance = AppThemeStyleStore(
+    missingStyle: AppThemeStyle.classic,
+  );
   static const _iconKey = 'appearance_launcher_icon';
   String? _iconOverride;
   String? get iconOverride => _iconOverride;
@@ -89,14 +101,17 @@ class AppThemeStyleStore extends ValueNotifier<AppThemeStyle> {
     final revision = _revision;
     try {
       final prefs = await _preferences();
-      // 外观只有一套（Miuix）：忽略本地存过的风格与主题库，永远 archive。
-      // 旧版本留下的 'app_theme_style' / 主题库 JSON 会静静躺在 preferences 里，
-      // 不再读取，也不再重写。
+      if (revision == _revision && _revision == 0) {
+        final stored = prefs.get(storageKey);
+        value = stored == null
+            ? _missingStyle
+            : AppThemeStyle.fromStorage(stored);
+      }
       final icon = prefs.get(_iconKey);
       if (icon is String && ThemeNavigationSpec.launcherIcons.contains(icon)) {
         _iconOverride = icon;
       }
-      final snapshot = null; // 主题包系统已移除：不读旧主题库
+      final snapshot = prefs.get(libraryKey);
       if (snapshot is String) {
         try {
           final decoded = snapshot.length < 64 * 1024

@@ -572,7 +572,7 @@ void main() {
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
-  });
+  }, skip: '主题功能已移除（仅保留 Miuix 外观）');
 }
 
 void _expectLiveScope(

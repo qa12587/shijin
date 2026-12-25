@@ -39,7 +39,6 @@ import 'pages/drama_page.dart';
 import 'pages/library_page.dart';
 import 'pages/mine_page.dart';
 import 'pages/plugin_source_pages.dart';
-import 'pages/theme_page.dart';
 import 'services/app_log.dart';
 import 'services/chinese_render_binding.dart';
 import 'services/logging/application_exit_info.dart';
@@ -88,7 +87,6 @@ import 'services/haptic_preferences.dart';
 import 'services/library_store.dart';
 import 'services/last_read_launcher.dart';
 import 'services/legado_source_store.dart';
-import 'services/legacy_ui_notice.dart';
 import 'services/plugin_manager.dart';
 import 'services/rank_cache.dart';
 import 'services/player_style_config.dart';
@@ -1014,7 +1012,6 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
   static const _exitBackWindow = Duration(seconds: 2);
 
   late int _index = StartupPreferences.instance.resolveDefaultPage().tabIndex;
-  bool _legacyNoticeScheduled = false;
   bool _autoOpenLastReadScheduled = false;
   DateTime? _lastBackPressedAt;
   final RootBackCoordinatorController _backCoordinator =
@@ -1378,7 +1375,6 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
         WindowsPortableProfile.current.confirm();
       }
       // 成功路径不再有整屏闸门，界面不需要为此重建；只有失败才要换屏。
-      if (mounted) _scheduleLegacyUiNotice();
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -1386,48 +1382,6 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
         });
       }
     }
-  }
-
-  void _scheduleLegacyUiNotice() {
-    if (_legacyNoticeScheduled) return;
-    _legacyNoticeScheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_maybeShowLegacyUiNotice());
-    });
-  }
-
-  Future<void> _maybeShowLegacyUiNotice() async {
-    if (!mounted ||
-        ModalRoute.of(context)?.isCurrent != true ||
-        !await LegacyUiNotice.shouldShow()) {
-      return;
-    }
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    // Mark before showing: if the process is killed while the dialog is on
-    // screen, the next launch must not show it again.
-    await LegacyUiNotice.markSeen();
-    if (!mounted) return;
-    final goToTheme = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('界面UI已升级'),
-        content: const Text('新版默认使用档案界面。想继续使用经典界面，可以到「设置 → 主题」切换。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('知道了'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('去设置'),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || goToTheme != true) return;
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const ThemePage()));
   }
 
   Future<void> _resetProxyAndRetry() async {
