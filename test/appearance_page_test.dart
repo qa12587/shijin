@@ -82,33 +82,24 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets(
-    'appearance keeps the settings shell and follows all four layouts',
-    (tester) async {
-      await mount(tester);
-      final page = tester.state(find.byType(AppearancePage));
-      for (final style in AppThemeStyle.values) {
-        await store.select(style);
-        await tester.pumpAndSettle();
-        final palette = HomePalette(false, style: style);
-        expect(tester.state(find.byType(AppearancePage)), same(page));
-        expect(find.byType(SettingsScaffold), findsOneWidget);
-        expect(find.byType(SettingsGroupCard), findsNWidgets(3));
-        expect(find.byType(BackdropFilter), findsNothing);
-        expect(
-          tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
-          palette.canvas,
-        );
-        final summary = find.byType(CurrentThemeCard);
-        expect(
-          find.descendant(of: summary, matching: find.text(style.label)),
-          findsOneWidget,
-        );
-        expect(tester.widget<CurrentThemeCard>(summary).compact, isTrue);
-        expect(tester.takeException(), isNull);
-      }
-    },
-  );
+  testWidgets('appearance keeps the settings shell without theme pickers', (
+    tester,
+  ) async {
+    await mount(tester);
+    final page = tester.state(find.byType(AppearancePage));
+    expect(find.byType(SettingsScaffold), findsOneWidget);
+    // 主题风格选择/主题卡已移除：外观页只剩显示模式、组件材质、图标与字体。
+    expect(find.byType(CurrentThemeCard), findsNothing);
+    expect(find.text('主题管理'), findsNothing);
+    expect(find.text('自定义颜色'), findsNothing);
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      HomePalette(false, style: AppThemeStyle.archive).canvas,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(AppearancePage)), same(page));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('settings opens appearance and the existing library', (
     tester,

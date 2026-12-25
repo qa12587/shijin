@@ -118,7 +118,7 @@ void main() {
   );
 
   test(
-    'app-wide store swallows a read failure and keeps the classic default',
+    'app-wide store swallows a read failure and keeps the Miuix default',
     () async {
       final original = SharedPreferencesStorePlatform.instance;
       SharedPreferencesStorePlatform.instance = _FailFirstRead({
@@ -133,7 +133,8 @@ void main() {
       // to the app's first-frame appearance instead of failing the whole chain
       // (#421).
       await AppThemeStyleStore.instance.load();
-      expect(AppThemeStyleStore.instance.value, AppThemeStyle.classic);
+      // 主题切换入口已移除，app-wide store 的首帧外观就是 Miuix（archive）。
+      expect(AppThemeStyleStore.instance.value, AppThemeStyle.archive);
 
       // A failed read must not latch: the next attempt still reads from disk.
       await AppThemeStyleStore.instance.load();
