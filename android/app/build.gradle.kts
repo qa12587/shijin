@@ -44,6 +44,15 @@ val coexistBuild = providers.environmentVariable("FQAPP_COEXIST")
     .map { it.toBoolean() }
     .getOrElse(false)
 
+// The rebuilt (Miuix) frontend has its own entry point and its own identity, so
+// it can be installed next to the official app and the coexist build without
+// sharing their data directories. Both are opt-in environment variables; unset
+// means "behave exactly like before".
+val applicationIdOverride = providers.environmentVariable("FQAPP_APPLICATION_ID")
+    .orNull?.takeIf { it.isNotBlank() }
+val appLabelOverride = providers.environmentVariable("FQAPP_APP_LABEL")
+    .orNull?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "com.fqapp.fqapp"
     compileSdk = flutter.compileSdkVersion
@@ -65,8 +74,10 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = if (coexistBuild) "com.fqapp.fqapp.mod" else "com.fqapp.fqapp"
-        manifestPlaceholders["appLabel"] = if (coexistBuild) "什锦铺·改" else "什锦铺"
+        applicationId = applicationIdOverride
+            ?: if (coexistBuild) "com.fqapp.fqapp.mod" else "com.fqapp.fqapp"
+        manifestPlaceholders["appLabel"] = appLabelOverride
+            ?: if (coexistBuild) "什锦铺·改" else "什锦铺"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
